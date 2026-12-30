@@ -791,7 +791,7 @@ class BBCRWorld(World):
         # A dictionary returned from this method gets set as the slot_data and will be sent to the client after connecting.
         # The options dataclass has a method to return a `Dict[str, Any]` of each option name provided and the relevant
         # option's value.
-        names = ["required_route", "notechecks", "doorsanity", "death_link", "req_style", "party", "demo"]
+        names = ["required_route", "party", "demo", "which_style", "req_style", "notechecks", "doorsanity", "item_usage", "funny_traps", "gnotebooks", "death_link",]
         return self.options.as_dict(*names)
 
 

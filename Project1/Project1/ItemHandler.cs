@@ -8,7 +8,15 @@ public class ItemHandler : MonoBehaviour
 {
     public enum BaldiItems : int
     {
-        BSODA = 3
+        Quarter = 2,
+        BSODA = 3,
+        ZestyBar = 4,
+        Tape = 5,
+        Scissors = 6,
+        Boots = 7,
+        NoSquee = 8,
+        AlarmClock = 9,
+        
     }
     
     private Queue<(int, ItemInfo)> cachedItems;

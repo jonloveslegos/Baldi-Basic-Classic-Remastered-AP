@@ -7,7 +7,7 @@ namespace BaldiAP.Hooks;
 [HarmonyPatch(typeof(StandardDoor))]
 public class StandardDoorPatches
 {
-    [HarmonyPatch(nameof(StandardDoor.Start))]
+    [HarmonyPatch(typeof(StandardDoor), "Start")]
     [HarmonyPrefix]
     public static bool Start(StandardDoor __instance)
     {

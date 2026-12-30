@@ -41,19 +41,21 @@
   <ItemGroup>
     <Compile Include="ArchipelagoHandler.cs" />
     <Compile Include="BaldiConsole.cs" />
+    <Compile Include="Enums\FacultyDoorNames.cs" />
     <Compile Include="CustomSaveData.cs" />
     <Compile Include="Enums\ItemNames.cs" />
+    <Compile Include="Enums\NineDoorNames.cs" />
     <Compile Include="Enums\SwingDoorNames.cs" />
     <Compile Include="Hooks\ItemManagerPatches.cs" />
     <Compile Include="Hooks\MainMenuPatches.cs" />
-    <Compile Include="Hooks\StandardDoorPatches.cs" />
     <Compile Include="Hooks\StandardMenuButtonPatches.cs" />
+    <Compile Include="Hooks\SwingDoorPatches.cs" />
+    <Compile Include="Hooks\StandardDoorPatches.cs" />
     <Compile Include="ItemHandler.cs" />
     <Compile Include="Main.cs" />
     <Compile Include="Menu.cs" />
     <Compile Include="Old_Main.cs" />
     <Compile Include="SlotData.cs" />
-    <Compile Include="Hooks\SwingDoorPatches.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="0Harmony">
@@ -522,12 +524,18 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="AP_Connection_Info.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="c-wspp.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Old_Login_Stuff.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Enable NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105.The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Krafs.Publicizer.2.3.2\build\Krafs.Publicizer.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Krafs.Publicizer.2.3.2\build\Krafs.Publicizer.props'))" />
+    <Error Condition="!Exists('..\packages\Krafs.Publicizer.2.3.2\build\Krafs.Publicizer.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Krafs.Publicizer.2.3.2\build\Krafs.Publicizer.targets'))" />
+  </Target>
+  <Import Project="..\packages\Krafs.Publicizer.2.3.2\build\Krafs.Publicizer.targets" Condition="Exists('..\packages\Krafs.Publicizer.2.3.2\build\Krafs.Publicizer.targets')" />
 </Project>

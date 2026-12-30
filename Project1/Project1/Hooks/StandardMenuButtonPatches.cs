@@ -6,7 +6,7 @@ namespace BaldiAP.Hooks;
 [HarmonyPatch(typeof(StandardMenuButton))]
 public class StandardMenuButtonPatches
 {
-    [HarmonyPatch(nameof(StandardMenuButton.Update))]
+    [HarmonyPatch(typeof(StandardMenuButton), "Update")]
     [HarmonyPrefix]
     public static bool Update(StandardMenuButton __instance)
     {

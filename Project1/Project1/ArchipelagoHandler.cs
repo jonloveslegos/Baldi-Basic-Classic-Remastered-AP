@@ -27,11 +27,11 @@ public class ArchipelagoHandler : MonoBehaviour
     [CanBeNull] private string Password { get; set; }
     [CanBeNull] public string seed;
     public bool IsConnected => Session?.Socket.Connected ?? false;
-    
+
     [CanBeNull] public event System.Action OnConnected;
     [CanBeNull] public event Action<string> OnConnectionFailed;
     public event System.Action OnDisconnected;
-    
+
     private ConcurrentQueue<long> _locationsToCheck = new ConcurrentQueue<long>();
     private readonly Random _random = new Random();
 
@@ -40,11 +40,12 @@ public class ArchipelagoHandler : MonoBehaviour
     private readonly bool _queueBreak = false;
 
     [CanBeNull] private string _lastDeath;
-    [CanBeNull] private DateTime _lastDeathTime = DateTime.Now;
+    private DateTime _lastDeathTime = DateTime.Now;
 
     private readonly Dictionary<string, List<string>> _deathMessagesByType = new()
     {
-        { "Baldi", [
+        {
+            "Baldi", [
                 "sums up his deaths.",
                 "got their head subtracted from their shoulders.",
                 "got got by Baldi.",
@@ -54,11 +55,14 @@ public class ArchipelagoHandler : MonoBehaviour
                 "got put in detention.",
                 "was swept underneath the floor.",
                 "realized that this game is not a manual, and deaths do send.",
-                "most likely forgot where Baldi was."
+                "most likely forgot where Baldi was.",
+                "forgot where things were.",
+                "didn't remember where they were.",
+                "was probably stuck in detention.",
             ]
         },
     };
-    
+
     public void CreateSession(string server, string slot, string password)
     {
         if (server == null)
@@ -78,7 +82,7 @@ public class ArchipelagoHandler : MonoBehaviour
     {
         BaldiConsole.Instance.Log($"Logging in to {Server} as {SlotName}");
         var connectTask = Session!.ConnectAsync();
-        
+
         yield return new WaitUntil(() => connectTask.IsCompleted);
 
         if (connectTask.Exception != null)
@@ -96,14 +100,14 @@ public class ArchipelagoHandler : MonoBehaviour
             new System.Version(0, 6, 7),
             [],
             password: Password
-            );
+        );
         yield return new WaitUntil(() => loginTask.IsCompleted);
 
         if (loginTask.Exception != null)
         {
             BaldiConsole.Instance.Log(loginTask.Exception.ToString());
         }
-        
+
         if (loginTask.Result.Successful)
         {
             BaldiConsole.Instance.Log($"Good luck bro");
@@ -117,10 +121,10 @@ public class ArchipelagoHandler : MonoBehaviour
             CustomSaveDataHandler.Load();
             yield break;
         }
-        
+
         connectionSucceeded = false;
         connectionFinished = true;
-        if (loginTask.Result != null)
+        if (loginTask.Result is not null)
         {
             var failure = (LoginFailure)loginTask.Result;
             var errorMessage = $"yeah bro idk what went wrong, but it did NOT connect";
@@ -129,10 +133,11 @@ public class ArchipelagoHandler : MonoBehaviour
             OnConnectionFailed?.Invoke(errorMessage);
             BaldiConsole.Instance.Log(errorMessage);
         }
-        
-        BaldiConsole.Instance.Log($"I swear to you, I will be trying my absolute hardest to login to {Server} as {SlotName} this time.");
+
+        BaldiConsole.Instance.Log(
+            $"I swear to you, I will be trying my absolute hardest to login to {Server} as {SlotName} this time.");
     }
-    
+
     public void Connect()
     {
         StartCoroutine(ConnectRoutine());
@@ -140,7 +145,7 @@ public class ArchipelagoHandler : MonoBehaviour
 
     public void Disconnect()
     {
-        if (Session == null)
+        if (Session is null)
             return;
         StopAllCoroutines();
         Session.Socket.DisconnectAsync();
@@ -177,7 +182,7 @@ public class ArchipelagoHandler : MonoBehaviour
             throw;
         }
     }
-    
+
     public void Release()
     {
         Session?.SetGoalAchieved();
@@ -194,7 +199,7 @@ public class ArchipelagoHandler : MonoBehaviour
         if (!IsLocationChecked(id))
             _locationsToCheck.Enqueue(id);
     }
-    
+
     private IEnumerator RunCheckQueue()
     {
         while (true)
@@ -204,13 +209,13 @@ public class ArchipelagoHandler : MonoBehaviour
                 Session?.Locations.CompleteLocationChecks(locationId);
                 BaldiConsole.Instance.DebugLog($"Sent location check: {locationId}");
             }
-            
+
             if (_queueBreak)
                 yield break;
             yield return new WaitForSeconds(0.1f);
         }
     }
-    
+
     public bool IsLocationChecked(long id)
     {
         return Session != null && Session.Locations.AllLocationsChecked.Contains(id);
@@ -220,13 +225,15 @@ public class ArchipelagoHandler : MonoBehaviour
     {
         return Session != null ? Session.Locations.AllLocationsChecked.Count(loc => loc >= start && loc <= end) : 0;
     }
-    
+
     public int CountLocationsCheckedInRange(long start, long end, long delta)
     {
-        return Session != null ? Session.Locations.AllLocationsChecked.Count(
-            loc=> loc >= start && loc < end && loc % delta == start % delta) : 0;
+        return Session != null
+            ? Session.Locations.AllLocationsChecked.Count(loc =>
+                loc >= start && loc < end && loc % delta == start % delta)
+            : 0;
     }
-    
+
     private void OnMessageReceived(LogMessage message)
     {
         string messageString;
@@ -247,14 +254,14 @@ public class ArchipelagoHandler : MonoBehaviour
             {
                 builder.Append($"{part.Text}");
             }
-            
+
             messageString = builder.ToString();
         }
-        
+
         BaldiConsole.Instance.Log(messageString);
     }
-    
-        private void OnPacketReceived(ArchipelagoPacketBase packet)
+
+    private void OnPacketReceived(ArchipelagoPacketBase packet)
     {
         switch (packet)
         {
@@ -276,7 +283,7 @@ public class ArchipelagoHandler : MonoBehaviour
             return;
         var packet = new BouncePacket();
         var now = DateTime.Now;
-        
+
         if (now - _lastDeathTime < TimeSpan.FromSeconds(2))
             return;
 
@@ -294,12 +301,13 @@ public class ArchipelagoHandler : MonoBehaviour
 
     private string GetDeathMessage(string deathTag, string? slot)
     {
-        var key =  deathTag ?? "";
+        var key = deathTag ?? "";
 
         if (!_deathMessagesByType.TryGetValue(key, out var list) || list.Count == 0)
         {
             return $"{slot ?? "Player"} died.";
         }
+
         var message = list[_random.Next(list.Count)];
         return $"{slot ?? "Player"} {message}";
     }
@@ -346,6 +354,9 @@ public class ArchipelagoHandler : MonoBehaviour
     {
         BaldiConsole.Instance.Log($"Killing Player");
     }
-    
-    private void OnDestroy() { Session!.Socket.ErrorReceived -= OnError; }
+
+    private void OnDestroy()
+    {
+        Session!.Socket.ErrorReceived -= OnError;
+    }
 }

@@ -74,5 +74,7 @@ namespace BaldiAP
                 "How long messages take to animate out."
             );
         }
+        
+        
     }
 }
